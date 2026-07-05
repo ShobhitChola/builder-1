@@ -1,0 +1,155 @@
+/* Accessible base styles. Screen-reader-first, but fully usable with sight too. */
+
+:root {
+  color-scheme: light dark;
+  --bg: #0b0b0c;
+  --fg: #f5f5f5;
+  --muted: #b9b9be;
+  --accent: #fc8019; /* Swiggy orange */
+  --accent-fg: #1a1a1a;
+  --ok: #34c759;
+  --danger: #ff453a;
+  --surface: #17171a;
+  --border: #34343a;
+  --focus: #7ab7ff;
+  --radius: 14px;
+  --tap: 48px; /* minimum tap target (WCAG 2.5.5 / 2.5.8) */
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #ffffff;
+    --fg: #14140f;
+    --muted: #55555c;
+    --accent-fg: #ffffff;
+    --surface: #f5f5f4;
+    --border: #d9d9d6;
+    --focus: #0b57d0;
+  }
+}
+
+/* Respect users who ask for more contrast. */
+@media (prefers-contrast: more) {
+  :root {
+    --muted: var(--fg);
+    --border: var(--fg);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 112.5%; /* larger default text (18px) for low vision */
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible, high-contrast focus indicator for keyboard users (WCAG 2.4.7). */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Screen-reader-only utility: content read aloud but visually hidden. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link becomes visible when focused. */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: 100;
+  background: var(--accent);
+  color: var(--accent-fg);
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: 8px;
+}
+
+main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 6rem;
+}
+
+h1 {
+  font-size: 1.9rem;
+  line-height: 1.25;
+}
+
+a {
+  color: var(--focus);
+}
+
+button {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  font: inherit;
+  font-weight: 600;
+  color: var(--fg);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1.1rem;
+  cursor: pointer;
+}
+button:hover {
+  border-color: var(--focus);
+}
+button[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+}
+
+input[type="text"],
+textarea {
+  min-height: var(--tap);
+  width: 100%;
+  font: inherit;
+  color: var(--fg);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+}
+
+/* Honor reduced-motion preference (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
