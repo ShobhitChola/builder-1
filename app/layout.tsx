@@ -1,17 +1,30 @@
 import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+
+// Display face — headings, buttons, dish names, prices.
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-display",
+});
+
+// Body face — body copy, inputs, labels.
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-body",
+});
 
 export const metadata: Metadata = {
   title: "Swiggy Voice Companion",
   description:
-    "Order food on Swiggy entirely by voice. Built screen-reader-first for blind and low-vision users.",
+    "Kiki — a Swiggy-orange food buddy. Speak it or type it, and Kiki finds the dish.",
 };
 
 export const viewport: Viewport = {
-  // Allow zoom — never disable user scaling (WCAG 1.4.4).
   width: "device-width",
   initialScale: 1,
-  maximumScale: 5,
 };
 
 export default function RootLayout({
@@ -20,13 +33,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body>
-        <a className="skip-link" href="#main">
-          Skip to main content
-        </a>
-        {children}
-      </body>
+    <html lang="en" className={`${bricolage.variable} ${jakarta.variable}`}>
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

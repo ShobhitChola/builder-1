@@ -1,155 +1,145 @@
-/* Accessible base styles. Screen-reader-first, but fully usable with sight too. */
-
-:root {
-  color-scheme: light dark;
-  --bg: #0b0b0c;
-  --fg: #f5f5f5;
-  --muted: #b9b9be;
-  --accent: #fc8019; /* Swiggy orange */
-  --accent-fg: #1a1a1a;
-  --ok: #34c759;
-  --danger: #ff453a;
-  --surface: #17171a;
-  --border: #34343a;
-  --focus: #7ab7ff;
-  --radius: 14px;
-  --tap: 48px; /* minimum tap target (WCAG 2.5.5 / 2.5.8) */
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #ffffff;
-    --fg: #14140f;
-    --muted: #55555c;
-    --accent-fg: #ffffff;
-    --surface: #f5f5f4;
-    --border: #d9d9d6;
-    --focus: #0b57d0;
-  }
-}
-
-/* Respect users who ask for more contrast. */
-@media (prefers-contrast: more) {
-  :root {
-    --muted: var(--fg);
-    --border: var(--fg);
-  }
-}
+/* Two typefaces (loaded via next/font in app/layout.tsx):
+   · --font-display  Bricolage Grotesque — headings, buttons, dish names, prices
+   · --font-body     Plus Jakarta Sans   — body copy, inputs, labels (body default) */
 
 * {
   box-sizing: border-box;
 }
 
-html {
-  font-size: 112.5%; /* larger default text (18px) for low vision */
+html,
+body {
+  height: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  line-height: 1.6;
+  background: #fff;
+  color: #2a211b;
+  font-family: var(--font-body), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-/* Visible, high-contrast focus indicator for keyboard users (WCAG 2.4.7). */
-:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
-  border-radius: 6px;
+/* Display face for headings / buttons / names / prices. */
+.kk-display {
+  font-family: var(--font-display), system-ui, sans-serif;
 }
 
-/* Screen-reader-only utility: content read aloud but visually hidden. */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
+/* ── Full-page layout — locked to the viewport (no page scroll).
+   Only the conversation feed scrolls internally. ──────────────────────── */
+.kk-app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
   overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 
-/* Skip link becomes visible when focused. */
-.skip-link {
-  position: absolute;
-  left: 8px;
-  top: -60px;
-  z-index: 100;
-  background: var(--accent);
-  color: var(--accent-fg);
-  padding: 12px 16px;
-  border-radius: 8px;
-  font-weight: 700;
-  transition: top 0.15s ease;
-}
-.skip-link:focus {
-  top: 8px;
+.kk-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px clamp(18px, 2.5vw, 34px);
+  border-bottom: 1px solid rgba(42, 33, 27, .08);
 }
 
-main {
-  max-width: 46rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 6rem;
+.kk-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
 }
 
-h1 {
-  font-size: 1.9rem;
-  line-height: 1.25;
+.kk-left {
+  width: 45%;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(28px, 3.5vw, 60px);
+  background: linear-gradient(185deg, #fff3ea 0%, #ffe7d3 100%);
+  border-right: 1px solid rgba(42, 33, 27, .06);
+  overflow: hidden;
 }
 
-a {
-  color: var(--focus);
+.kk-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
 }
 
-button {
-  min-height: var(--tap);
-  min-width: var(--tap);
-  font: inherit;
-  font-weight: 600;
-  color: var(--fg);
-  background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.75rem 1.1rem;
-  cursor: pointer;
-}
-button:hover {
-  border-color: var(--focus);
-}
-button[disabled] {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn-primary {
-  background: var(--accent);
-  color: var(--accent-fg);
-  border-color: var(--accent);
-}
-
-input[type="text"],
-textarea {
-  min-height: var(--tap);
-  width: 100%;
-  font: inherit;
-  color: var(--fg);
-  background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.75rem 1rem;
-}
-
-/* Honor reduced-motion preference (WCAG 2.3.3). */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
+/* Stack the two panels on narrow screens — there the page may scroll. */
+@media (max-width: 900px) {
+  .kk-app {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+  .kk-body {
+    flex-direction: column;
+  }
+  .kk-left {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid rgba(42, 33, 27, .06);
+  }
+  .kk-right {
+    min-height: 60vh;
   }
 }
+
+/* ── Keyframes (verbatim from the design) ──────────────────────────────── */
+@keyframes micPulse {
+  0% { transform: scale(1); opacity: .5; }
+  70% { transform: scale(2); opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes micPulse2 {
+  0% { transform: scale(1); opacity: .32; }
+  75% { transform: scale(2.6); opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes bar {
+  0%, 100% { transform: scaleY(.35); }
+  50% { transform: scaleY(1); }
+}
+@keyframes dotb {
+  0%, 80%, 100% { transform: translateY(0); opacity: .5; }
+  40% { transform: translateY(-5px); opacity: 1; }
+}
+@keyframes floaty {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-7px) rotate(3deg); }
+}
+
+/* ── Interaction states (reproduce the design's hover/focus/active).
+   !important wins over the elements' inline styles. ────────────────────── */
+/* Buttons use the Bricolage display face. */
+.kk-search,
+.kk-chip,
+.kk-add {
+  font-family: var(--font-display), system-ui, sans-serif;
+}
+
+.kk-mic:active { transform: scale(.95); }
+.kk-input:focus {
+  border-color: #ff5200 !important;
+  box-shadow: 0 0 0 4px rgba(251, 122, 18, .14);
+}
+.kk-search:hover { background: #3a2e25 !important; }
+.kk-search:active { transform: scale(.99); }
+.kk-chip:hover {
+  border-color: #ff5200 !important;
+  color: #e14200 !important;
+  background: #fff !important;
+}
+.kk-add:hover {
+  background: #ff5200 !important;
+  color: #fff !important;
+}
+.kk-add:active { transform: scale(.96); }

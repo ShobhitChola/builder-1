@@ -129,14 +129,17 @@ export default function Chat({ connected, daysLeft, initialBanner }: Props) {
 
   if (!connected || needsReauth) {
     return (
-      <section aria-labelledby="connect-h">
+      <section className="glass panel connect" aria-labelledby="connect-h">
+        <span className="logo-mark" aria-hidden="true">
+          🔗
+        </span>
         <h2 id="connect-h">Connect your Swiggy account</h2>
         <p>
           To order food, connect your Swiggy account once. Your login lasts about
           five days, then you&apos;ll reconnect.
         </p>
         {announce ? (
-          <p role="status" aria-live="assertive">
+          <p className="banner" role="status" aria-live="assertive">
             {announce}
           </p>
         ) : null}
@@ -153,15 +156,51 @@ export default function Chat({ connected, daysLeft, initialBanner }: Props) {
       ? "Speak yes or no"
       : "Speak your request";
 
+  const connectionLabel =
+    typeof daysLeft === "number"
+      ? daysLeft <= 1
+        ? "Connection expires soon"
+        : `Connected · ${daysLeft} days left`
+      : "Connected";
+
   return (
-    <section aria-labelledby="assistant-h">
-      <h2 id="assistant-h">Order by voice or text</h2>
+    <section className="glass panel" aria-labelledby="assistant-h">
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "0.75rem",
+          flexWrap: "wrap",
+          marginBottom: "0.5rem",
+        }}
+      >
+        <h2 id="assistant-h" style={{ margin: 0 }}>
+          Order by voice or text
+        </h2>
+        <span
+          className={`pill${typeof daysLeft === "number" && daysLeft <= 1 ? " warn" : ""}`}
+        >
+          <span className="dot" aria-hidden="true" />
+          {connectionLabel}
+        </span>
+      </div>
 
       {typeof daysLeft === "number" && daysLeft <= 1 ? (
-        <p role="alert">
-          Your Swiggy connection expires soon.{" "}
-          <a href="/api/auth/login">Reconnect now</a> so ordering doesn&apos;t stop
-          mid-way.
+        <p className="banner alert" role="alert">
+          <span aria-hidden="true">⚠️</span>
+          <span>
+            Your Swiggy connection expires soon.{" "}
+            <a href="/api/auth/login">Reconnect now</a> so ordering doesn&apos;t stop
+            mid-way.
+          </span>
+        </p>
+      ) : null}
+
+      {initialBanner ? (
+        <p className="banner" role="status">
+          <span aria-hidden="true">✨</span>
+          <span>{initialBanner}</span>
         </p>
       ) : null}
 
@@ -174,13 +213,35 @@ export default function Chat({ connected, daysLeft, initialBanner }: Props) {
       </p>
 
       {/* Visible transcript. */}
-      <ol aria-label="Conversation" style={{ listStyle: "none", padding: 0 }}>
-        {history.map((t, i) => (
-          <li key={i} style={{ margin: "0.75rem 0" }}>
-            <strong>{t.role === "user" ? "You" : "Companion"}:</strong> {t.content}
-          </li>
-        ))}
-      </ol>
+      {history.length === 0 && !busy ? (
+        <p className="empty-hint">
+          Tap the microphone and say something like{" "}
+          <em>&ldquo;order my usual&rdquo;</em> or{" "}
+          <em>&ldquo;find biryani near me.&rdquo;</em>
+        </p>
+      ) : (
+        <ol className="transcript" aria-label="Conversation">
+          {history.map((t, i) => (
+            <li
+              key={i}
+              className={`bubble ${t.role === "user" ? "user" : "assistant"}`}
+            >
+              <span className="who">{t.role === "user" ? "You" : "Companion"}</span>
+              {t.content}
+            </li>
+          ))}
+          {busy ? (
+            <li className="bubble assistant" aria-hidden="true">
+              <span className="who">Companion</span>
+              <span className="thinking">
+                <span />
+                <span />
+                <span />
+              </span>
+            </li>
+          ) : null}
+        </ol>
+      )}
 
       {/* Order confirmation gate. */}
       {pending ? (
@@ -189,18 +250,13 @@ export default function Chat({ connected, daysLeft, initialBanner }: Props) {
           tabIndex={-1}
           role="group"
           aria-labelledby="confirm-h"
-          style={{
-            border: "2px solid var(--accent)",
-            borderRadius: "var(--radius)",
-            padding: "1rem",
-            margin: "1rem 0",
-          }}
+          className="confirm"
         >
           <h3 id="confirm-h">Confirm your order</h3>
-          <p>{pending.summary}</p>
-          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+          <p className="summary">{pending.summary}</p>
+          <div className="confirm-actions">
             <button className="btn-primary" onClick={confirmOrder} disabled={busy}>
-              Yes, place the order
+              ✓ Yes, place the order
             </button>
             <button onClick={declineOrder} disabled={busy}>
               No, cancel
@@ -210,27 +266,28 @@ export default function Chat({ connected, daysLeft, initialBanner }: Props) {
       ) : null}
 
       {/* Controls: push-to-talk + text fallback. */}
-      <div style={{ display: "flex", gap: "0.5rem", marginTop: "1rem", flexWrap: "wrap" }}>
-        {sttSupported ? (
+      {sttSupported ? (
+        <div className="mic-wrap">
           <button
             type="button"
             onClick={toggleSpeak}
             aria-pressed={listening}
+            aria-label={speakLabel}
             disabled={busy}
-            className={listening ? "" : "btn-primary"}
+            className={`mic-orb${listening ? " live" : ""}`}
           >
-            {listening ? "🔴 " : "🎤 "}
-            {speakLabel}
+            <span aria-hidden="true">{listening ? "⏹" : "🎤"}</span>
           </button>
-        ) : null}
-      </div>
+          <span className={`mic-label${listening ? " live" : ""}`}>{speakLabel}</span>
+        </div>
+      ) : null}
 
       <form
+        className="composer"
         onSubmit={(e) => {
           e.preventDefault();
           void sendText(input);
         }}
-        style={{ display: "flex", gap: "0.5rem", marginTop: "0.75rem" }}
       >
         <label htmlFor="msg" className="sr-only">
           Type your request
